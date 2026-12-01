@@ -227,7 +227,7 @@ Known limits:
 | `issue.updated`, `pr.updated` | other thread activity, with the notification reason as text |
 | `ci.failed`, `ci.succeeded`, `ci.cancelled`, `ci.skipped` | a workflow run you get notified about finished; the text is GitHub's title, with workflow and branch |
 | `ci.approval_requested` | someone asked you to approve a deployment |
-| `error` | a request failed; hark keeps polling and prints the same error only once until another event arrives |
+| `error` | a request failed or got no answer for a minute; hark keeps polling and prints the same error only once until another event arrives |
 
 ## Jira
 
@@ -241,7 +241,7 @@ Like Todoist, it keeps its cursor in `~/.local/state/hark/jira.json` and the fir
 | `jira.mentioned` | a comment @mentions you |
 | `jira.transitioned` | the status changes, for example `In Progress to Done` |
 | `jira.assigned` | someone assigns the issue to you |
-| `error` | a request failed; hark keeps polling and prints the same error only once until another event arrives |
+| `error` | a request failed or got no answer for a minute; hark keeps polling and prints the same error only once until another event arrives |
 
 Mentions on issues you don't follow are not reported.
 
@@ -258,7 +258,7 @@ It keeps its cursor in `~/.local/state/hark/linear.json` and the first run picks
 | `linear.commented` | someone comments on an issue you are subscribed to |
 | `linear.transitioned` | the status changes; the text ends with the status the issue has now |
 | `linear.<type>` | any other notification, like `linear.unassigned_from_you` or `linear.emoji_reaction` |
-| `error` | a request failed; hark keeps polling and prints the same error only once until another event arrives |
+| `error` | a request failed or got no answer for a minute; hark keeps polling and prints the same error only once until another event arrives |
 
 What reaches your inbox depends on your notification settings in Linear. A notification created more than 5 minutes before Linear returns it is missed.
 
@@ -276,7 +276,7 @@ Every minute it runs two Slack searches, `<@you>` for mentions and `to:me` for D
 |------|------|
 | `slack.mentioned` | someone @mentions you, in a channel or a DM |
 | `slack.dm` | someone writes to you in a DM or group DM |
-| `error` | a request failed; hark keeps polling and prints the same error only once until another event arrives |
+| `error` | a request failed or got no answer for a minute; hark keeps polling and prints the same error only once until another event arrives |
 
 Search sees a message once Slack indexes it, usually within a minute; one indexed more than 5 minutes late is missed. Slack can return only one of several matches that sit close together, and the search filters set in your Slack app apply. Threads you are in are reported only when they mention you. `hark doctor` shows how many mentions and DMs the search found in the last 7 days, so you can tell whether it sees your DMs.
 
@@ -296,7 +296,7 @@ Every minute, for each server, it runs Discord's message search twice: messages 
 |------|------|
 | `discord.mentioned` | someone else's message @mentions you; the text starts with the server name |
 | `discord.replied` | someone else replies to your message without mentioning you |
-| `error` | a request failed, for example a server that is still being indexed for search; hark keeps polling and prints the same error only once until another event arrives |
+| `error` | a request failed or got no answer for a minute, for example a server that is still being indexed for search; hark keeps polling and prints the same error only once until another event arrives |
 
 Search finds a message once Discord indexes it. A message indexed more than 5 minutes after it was sent is missed. `@everyone`, `@here` and role mentions are not reported.
 
@@ -313,7 +313,7 @@ hark keeps its cursor in `~/.local/state/hark/todoist.json` (or `$XDG_STATE_HOME
 | `task.rescheduled` | a task's due date changes; the text ends with the new date, or `removed` |
 | `task.commented` | someone comments on a task |
 | `task.due` | once a day, for each task due today |
-| `error` | a request failed; hark keeps polling and prints the same error only once until another event arrives |
+| `error` | a request failed or got no answer for a minute; hark keeps polling and prints the same error only once until another event arrives |
 
 ## Datadog
 
@@ -327,7 +327,7 @@ It keeps its cursor in `~/.local/state/hark/datadog.json` and the first run pick
 | `datadog.warn` | it goes into Warn |
 | `datadog.no_data` | it stops receiving data |
 | `datadog.recovered` | it goes back to OK |
-| `error` | a request failed; hark keeps polling and prints the same error only once until another event arrives |
+| `error` | a request failed or got no answer for a minute; hark keeps polling and prints the same error only once until another event arrives |
 
 The text is the event title, the link opens the monitor. Re-notifications, and transitions that keep the same state, are not reported. Each poll looks 5 minutes back for events Datadog indexed late; anything later than that is missed.
 

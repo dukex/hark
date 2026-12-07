@@ -17,6 +17,23 @@ $ hark github
 
 ![hark github printing a requested change, a failed CI run and a new comment, one line each](docs/demo.gif)
 
+## Why
+
+MCP servers and tools answer when your agent asks. Nothing tells the agent that a reviewer asked for changes, CI broke or someone mentioned you while it was busy with the next task, so it finds out when you paste it in.
+
+Claude Code can run a command in the background as a Monitor and wake up on every line that command prints. hark is that command: one line per event, with fixed fields, and a `hark help` written for the agent. With it running, the agent reads the review, tells you what it asks for and offers to make the change.
+
+- **Works with:** Claude Code (Monitor) and Copilot CLI (`--exit-on-event`). Not Codex yet, see [research/codex.md](research/codex.md).
+- **Watches:** GitHub, Slack, Discord, Jira, Linear, Todoist and Datadog, one monitor per service.
+- **Runs on your machine:** polls once a minute with your own tokens. No server, no webhooks, no account.
+- **Read only:** the only change it makes to your accounts is marking the GitHub notifications it printed as read. The setup prompt tells the agent to ask you before replying, closing or changing anything.
+
+## Quick start
+
+1. Install: `curl -fsSL https://hark.dukex.sh/install | sh`
+2. Connect a service with `hark login <provider>` (GitHub needs nothing if `gh` is logged in), then run `hark doctor`.
+3. Paste [the setup prompt](#use-it-from-claude-code-or-another-agent) into Claude Code.
+
 ## Install
 
 ```

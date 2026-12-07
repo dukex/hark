@@ -1,0 +1,27 @@
+name: Ask for a service
+description: A service you want your agent to hear from
+title: "Provider: "
+labels: ["provider request"]
+body:
+  - type: input
+    id: service
+    attributes:
+      label: Service
+      description: The service hark should watch, like GitLab, Bitbucket, Sentry or PagerDuty.
+    validations:
+      required: true
+  - type: textarea
+    id: events
+    attributes:
+      label: Events
+      description: Which events should wake your agent, and what should it do with each one?
+      placeholder: |
+        - a new comment on my merge request: tell me what it asks for
+        - a pipeline failed: offer to read the logs
+    validations:
+      required: true
+  - type: input
+    id: agent
+    attributes:
+      label: Agent
+      description: Where you run hark, like Claude Code or Copilot CLI.

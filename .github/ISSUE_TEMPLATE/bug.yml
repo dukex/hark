@@ -1,0 +1,31 @@
+name: Report a bug
+description: hark printed something wrong, missed an event or stopped
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The output of `hark --version`.
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: Command
+      description: The command you ran, like `hark github --filter 'org:acme'`.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you expected and what hark printed instead. Replace tokens, names and private repos with made-up ones.
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: hark doctor
+      description: The output of `hark doctor`, with anything private replaced.
+      render: text

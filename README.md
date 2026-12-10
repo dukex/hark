@@ -4,9 +4,25 @@
 [![Go Reference](https://pkg.go.dev/badge/github.com/dukex/hark.svg)](https://pkg.go.dev/github.com/dukex/hark)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 
-`hark` is a free, open source CLI that watches your accounts and prints one line per event, so Claude Code can run it as a Monitor and react to what happens on your issues, PRs, tasks, messages and monitors.
+**Your coding agent should hear what happens to your work, not wait for you to paste it in.**
 
 Site: [hark.dukex.sh](https://hark.dukex.sh)
+
+## Why
+
+A good teammate notices when a reviewer asks for changes, a build breaks or someone mentions them, and gets on with it. Your coding agent doesn't. Tools and MCP servers answer when the agent asks, so the agent only learns what you paste into the chat.
+
+You shouldn't need a hosted agent product, a server or a new account to fix that. The Claude Code you already run, on your own machine, with your own tokens, should be able to react to your work as it happens.
+
+## How
+
+Claude Code can run a command in the background as a Monitor and wake up on every line that command prints. hark is that command. It checks your accounts once a minute and prints one line per event, with fixed fields and a `hark help` written for the agent. The agent reads the line, tells you what it means and offers to handle it.
+
+Nothing runs outside your machine, and hark only reads. The one change it makes is marking the GitHub notifications it printed as read, and the setup prompt tells the agent to ask you before it replies, closes or changes anything.
+
+## What
+
+`hark` is a free, open source CLI in Go, MIT licensed, for Linux and macOS.
 
 ```
 $ hark github
@@ -17,16 +33,9 @@ $ hark github
 
 ![hark github printing a requested change, a failed CI run and a new comment, one line each](docs/demo.gif)
 
-## Why
-
-MCP servers and tools answer when your agent asks. Nothing tells the agent that a reviewer asked for changes, CI broke or someone mentioned you while it was busy with the next task, so it finds out when you paste it in.
-
-Claude Code can run a command in the background as a Monitor and wake up on every line that command prints. hark is that command: one line per event, with fixed fields, and a `hark help` written for the agent. With it running, the agent reads the review, tells you what it asks for and offers to make the change.
-
 - **Works with:** Claude Code (Monitor) and Copilot CLI (`--exit-on-event`). Not Codex yet, see [research/codex.md](research/codex.md).
 - **Watches:** GitHub, Slack, Discord, Jira, Linear, Todoist and Datadog, one monitor per service.
-- **Runs on your machine:** polls once a minute with your own tokens. No server, no webhooks, no account.
-- **Read only:** the only change it makes to your accounts is marking the GitHub notifications it printed as read. The setup prompt tells the agent to ask you before replying, closing or changing anything.
+- **Needs:** your own tokens, which `hark login` keeps in your keychain. No server, no webhooks, no account.
 
 ## Quick start
 

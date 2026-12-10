@@ -16,6 +16,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // Updater replaces Executable with the latest release published under Releases
@@ -25,7 +26,7 @@ type Updater struct {
 	Executable string
 }
 
-var noRedirect = &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+var noRedirect = &http.Client{Timeout: time.Minute, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 
 // Run returns the tag it installed, or "" when current is already the latest.
 // An unparsable current version, such as a dev build, is always updated.

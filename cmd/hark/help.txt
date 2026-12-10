@@ -197,8 +197,9 @@ KINDS
         indexes more than 5 minutes after it happened is missed.
   every provider
     error
-        a request failed. TEXT is the error. hark keeps polling, and prints
-        the same error only once until a different line comes out.
+        a request failed, or got no answer for a minute. TEXT is the error.
+        hark keeps polling, and prints the same error only once until a
+        different line comes out.
 
   Your own actions: github reports the ones you make (pr.opened, closing,
   merging, approving, requesting changes) from your activity feed, which

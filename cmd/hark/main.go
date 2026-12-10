@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"maps"
+	"net/http"
 	"os"
 	"os/exec"
 	"os/signal"
@@ -44,6 +45,8 @@ var (
 		return strings.TrimSpace(string(out)), err
 	}
 )
+
+var requestTimeout = time.Minute
 
 var errNotConfigured = errors.New("not configured")
 
@@ -204,6 +207,8 @@ func displayVersion() string {
 
 func run(ctx context.Context, args []string, getenv func(string) string, stdout, stderr io.Writer) int {
 	getenv = credentials(getenv)
+	http.DefaultClient.Timeout = requestTimeout
+	http.DefaultTransport.(*http.Transport).HTTP2 = &http.HTTP2Config{SendPingTimeout: 30 * time.Second}
 	if len(args) == 0 || len(args) == 1 && slices.Contains([]string{"help", "--help", "-h"}, args[0]) {
 		_, _ = fmt.Fprint(stdout, helpText)
 		return 0

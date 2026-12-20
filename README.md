@@ -4,9 +4,25 @@
 [![Go Reference](https://pkg.go.dev/badge/github.com/dukex/hark.svg)](https://pkg.go.dev/github.com/dukex/hark)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 
-`hark` is a free, open source CLI that watches your accounts and prints one line per event, so Claude Code can run it as a Monitor and react to what happens on your issues, PRs, tasks, messages and monitors.
+**Your coding agent should hear what happens to your work, not wait for you to paste it in.**
 
 Site: [hark.dukex.sh](https://hark.dukex.sh)
+
+## Why
+
+A good teammate notices when a reviewer asks for changes, a build breaks or someone mentions them, and gets on with it. Your coding agent doesn't. Tools and MCP servers answer when the agent asks, so the agent only learns what you paste into the chat.
+
+You shouldn't need a hosted agent product, a server or a new account to fix that. The Claude Code you already run, on your own machine, with your own tokens, should be able to react to your work as it happens.
+
+## How
+
+Claude Code can run a command in the background as a Monitor and wake up on every line that command prints. hark is that command. It checks your accounts once a minute and prints one line per event, with fixed fields and a `hark help` written for the agent. The agent reads the line, tells you what it means and offers to handle it.
+
+Nothing runs outside your machine, and hark only reads. The one change it makes is marking the GitHub notifications it printed as read, and the setup prompt tells the agent to ask you before it replies, closes or changes anything.
+
+## What
+
+`hark` is a free, open source CLI in Go, MIT licensed, for Linux and macOS.
 
 ```
 $ hark github
@@ -16,6 +32,16 @@ $ hark github
 ```
 
 ![hark github printing a requested change, a failed CI run and a new comment, one line each](docs/demo.gif)
+
+- **Works with:** Claude Code (Monitor) and Copilot CLI (`--exit-on-event`). Not Codex yet, see [research/codex.md](research/codex.md).
+- **Watches:** GitHub, Slack, Discord, Jira, Linear, Todoist and Datadog, one monitor per service.
+- **Needs:** your own tokens, which `hark login` keeps in your keychain. No server, no webhooks, no account.
+
+## Quick start
+
+1. Install: `curl -fsSL https://hark.dukex.sh/install | sh`
+2. Connect a service with `hark login <provider>` (GitHub needs nothing if `gh` is logged in), then run `hark doctor`.
+3. Paste [the setup prompt](#use-it-from-claude-code-or-another-agent) into Claude Code.
 
 ## Install
 
@@ -227,7 +253,7 @@ Known limits:
 | `issue.updated`, `pr.updated` | other thread activity, with the notification reason as text |
 | `ci.failed`, `ci.succeeded`, `ci.cancelled`, `ci.skipped` | a workflow run you get notified about finished; the text is GitHub's title, with workflow and branch |
 | `ci.approval_requested` | someone asked you to approve a deployment |
-| `error` | a request failed; hark keeps polling and prints the same error only once until another event arrives |
+| `error` | a request failed or got no answer for a minute; hark keeps polling and prints the same error only once until another event arrives |
 
 ## Jira
 
@@ -241,7 +267,7 @@ Like Todoist, it keeps its cursor in `~/.local/state/hark/jira.json` and the fir
 | `jira.mentioned` | a comment @mentions you |
 | `jira.transitioned` | the status changes, for example `In Progress to Done` |
 | `jira.assigned` | someone assigns the issue to you |
-| `error` | a request failed; hark keeps polling and prints the same error only once until another event arrives |
+| `error` | a request failed or got no answer for a minute; hark keeps polling and prints the same error only once until another event arrives |
 
 Mentions on issues you don't follow are not reported.
 
@@ -258,7 +284,7 @@ It keeps its cursor in `~/.local/state/hark/linear.json` and the first run picks
 | `linear.commented` | someone comments on an issue you are subscribed to |
 | `linear.transitioned` | the status changes; the text ends with the status the issue has now |
 | `linear.<type>` | any other notification, like `linear.unassigned_from_you` or `linear.emoji_reaction` |
-| `error` | a request failed; hark keeps polling and prints the same error only once until another event arrives |
+| `error` | a request failed or got no answer for a minute; hark keeps polling and prints the same error only once until another event arrives |
 
 What reaches your inbox depends on your notification settings in Linear. A notification created more than 5 minutes before Linear returns it is missed.
 
@@ -276,7 +302,7 @@ Every minute it runs two Slack searches, `<@you>` for mentions and `to:me` for D
 |------|------|
 | `slack.mentioned` | someone @mentions you, in a channel or a DM |
 | `slack.dm` | someone writes to you in a DM or group DM |
-| `error` | a request failed; hark keeps polling and prints the same error only once until another event arrives |
+| `error` | a request failed or got no answer for a minute; hark keeps polling and prints the same error only once until another event arrives |
 
 Search sees a message once Slack indexes it, usually within a minute; one indexed more than 5 minutes late is missed. Slack can return only one of several matches that sit close together, and the search filters set in your Slack app apply. Threads you are in are reported only when they mention you. `hark doctor` shows how many mentions and DMs the search found in the last 7 days, so you can tell whether it sees your DMs.
 
@@ -296,7 +322,7 @@ Every minute, for each server, it runs Discord's message search twice: messages 
 |------|------|
 | `discord.mentioned` | someone else's message @mentions you; the text starts with the server name |
 | `discord.replied` | someone else replies to your message without mentioning you |
-| `error` | a request failed, for example a server that is still being indexed for search; hark keeps polling and prints the same error only once until another event arrives |
+| `error` | a request failed or got no answer for a minute, for example a server that is still being indexed for search; hark keeps polling and prints the same error only once until another event arrives |
 
 Search finds a message once Discord indexes it. A message indexed more than 5 minutes after it was sent is missed. `@everyone`, `@here` and role mentions are not reported.
 
@@ -313,7 +339,7 @@ hark keeps its cursor in `~/.local/state/hark/todoist.json` (or `$XDG_STATE_HOME
 | `task.rescheduled` | a task's due date changes; the text ends with the new date, or `removed` |
 | `task.commented` | someone comments on a task |
 | `task.due` | once a day, for each task due today |
-| `error` | a request failed; hark keeps polling and prints the same error only once until another event arrives |
+| `error` | a request failed or got no answer for a minute; hark keeps polling and prints the same error only once until another event arrives |
 
 ## Datadog
 
@@ -327,7 +353,7 @@ It keeps its cursor in `~/.local/state/hark/datadog.json` and the first run pick
 | `datadog.warn` | it goes into Warn |
 | `datadog.no_data` | it stops receiving data |
 | `datadog.recovered` | it goes back to OK |
-| `error` | a request failed; hark keeps polling and prints the same error only once until another event arrives |
+| `error` | a request failed or got no answer for a minute; hark keeps polling and prints the same error only once until another event arrives |
 
 The text is the event title, the link opens the monitor. Re-notifications, and transitions that keep the same state, are not reported. Each poll looks 5 minutes back for events Datadog indexed late; anything later than that is missed.
 

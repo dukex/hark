@@ -208,6 +208,7 @@ func displayVersion() string {
 func run(ctx context.Context, args []string, getenv func(string) string, stdout, stderr io.Writer) int {
 	getenv = credentials(getenv)
 	http.DefaultClient.Timeout = requestTimeout
+	http.DefaultClient.Transport = &hark.Limiter{Next: http.DefaultTransport, Now: time.Now}
 	http.DefaultTransport.(*http.Transport).HTTP2 = &http.HTTP2Config{SendPingTimeout: 30 * time.Second}
 	if len(args) == 0 || len(args) == 1 && slices.Contains([]string{"help", "--help", "-h"}, args[0]) {
 		_, _ = fmt.Fprint(stdout, helpText)
@@ -255,17 +256,44 @@ func run(ctx context.Context, args []string, getenv func(string) string, stdout,
 	}
 	watch, stop := context.WithCancel(ctx)
 	defer stop()
+	var rejected error
 	show := func(e hark.Event) {
 		_, _ = fmt.Fprintln(stdout, e)
+		if errors.Is(e.Err, hark.ErrTokenRejected) && rejected == nil {
+			rejected = e.Err
+			stop()
+		}
 		if *exitOnEvent && e.Kind != "error" {
 			stop()
 		}
 	}
-	if err := p.Watch(watch, onceUntilRecovered(show)); err != nil {
-		_, _ = fmt.Fprintln(stderr, "hark:", err)
+	err = p.Watch(watch, plainLimits(onceUntilRecovered(show)))
+	if err = cmp.Or(err, rejected); err != nil {
+		_, _ = fmt.Fprintln(stderr, "hark:", explain(args[0], err))
 		return 1
 	}
 	return 0
+}
+
+func explain(provider string, err error) string {
+	var limited *hark.RateLimited
+	switch {
+	case errors.Is(err, hark.ErrTokenRejected):
+		return fmt.Sprintf("%s rejected the token (%v): run `hark login %s` in your own terminal, then start hark again", provider, err, provider)
+	case errors.As(err, &limited):
+		return limited.Error() + ", start hark again after that"
+	}
+	return err.Error()
+}
+
+func plainLimits(emit func(hark.Event)) func(hark.Event) {
+	return func(e hark.Event) {
+		var limited *hark.RateLimited
+		if errors.As(e.Err, &limited) {
+			e.Text = limited.Error()
+		}
+		emit(e)
+	}
 }
 
 func usage(stderr io.Writer) int {

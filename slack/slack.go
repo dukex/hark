@@ -23,6 +23,8 @@ const (
 
 var unescape = strings.NewReplacer("&lt;", "<", "&gt;", ">", "&amp;", "&")
 
+var rejectedToken = []string{"not_authed", "invalid_auth", "account_inactive", "token_revoked", "token_expired"}
+
 type Watcher struct {
 	API      string
 	Token    string
@@ -192,7 +194,7 @@ func parseTS(ts string) (time.Time, error) {
 }
 
 func (w *Watcher) failure(err error) hark.Event {
-	return hark.Event{Time: w.Now(), Provider: "slack", Kind: "error", Text: err.Error()}
+	return hark.Event{Time: w.Now(), Provider: "slack", Kind: "error", Text: err.Error(), Err: err}
 }
 
 func (w *Watcher) call(ctx context.Context, method string, q url.Values, v any) error {
@@ -207,7 +209,7 @@ func (w *Watcher) call(ctx context.Context, method string, q url.Values, v any) 
 	}
 	defer func() { _ = res.Body.Close() }()
 	if res.StatusCode != http.StatusOK {
-		return fmt.Errorf("GET %s: %s", req.URL.Path, res.Status)
+		return hark.StatusError(res.StatusCode, fmt.Errorf("GET %s: %s", req.URL.Path, res.Status))
 	}
 	body, err := io.ReadAll(res.Body)
 	if err != nil {
@@ -219,6 +221,9 @@ func (w *Watcher) call(ctx context.Context, method string, q url.Values, v any) 
 	}
 	if err := json.Unmarshal(body, &status); err != nil {
 		return err
+	}
+	if !status.OK && slices.Contains(rejectedToken, status.Error) {
+		return hark.Rejected(errors.New(method + ": " + status.Error))
 	}
 	if !status.OK {
 		return errors.New(method + ": " + status.Error)

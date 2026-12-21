@@ -22,6 +22,7 @@ type Check struct {
 }
 
 // Event is one thing that happened on a provider, printed as a single line.
+// Err is the error behind an `error` event. It is not printed.
 type Event struct {
 	Time     time.Time
 	Provider string
@@ -32,6 +33,7 @@ type Event struct {
 	Watching bool
 	Text     string
 	URL      string
+	Err      error
 }
 
 const maxText = 140

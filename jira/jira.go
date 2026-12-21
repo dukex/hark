@@ -258,7 +258,7 @@ func (w *Watcher) found(i issue, comments []comment) []found {
 }
 
 func (w *Watcher) failure(err error) hark.Event {
-	return hark.Event{Time: w.Now(), Provider: "jira", Kind: "error", Text: err.Error()}
+	return hark.Event{Time: w.Now(), Provider: "jira", Kind: "error", Text: err.Error(), Err: err}
 }
 
 func (w *Watcher) get(ctx context.Context, path string, v any) error {
@@ -274,7 +274,7 @@ func (w *Watcher) get(ctx context.Context, path string, v any) error {
 	}
 	defer func() { _ = res.Body.Close() }()
 	if res.StatusCode != http.StatusOK {
-		return fmt.Errorf("GET %s: %s", req.URL.Path, res.Status)
+		return hark.StatusError(res.StatusCode, fmt.Errorf("GET %s: %s", req.URL.Path, res.Status))
 	}
 	return json.NewDecoder(res.Body).Decode(v)
 }

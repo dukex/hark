@@ -20,7 +20,7 @@ func TestParseFilter(t *testing.T) {
 	for in, want := range map[string]string{
 		"dukex/foo":      `"dukex/foo" is not a qualifier like repo:owner/name`,
 		"repo:":          `"repo:" is not a qualifier like repo:owner/name`,
-		"label:bug":      `unknown qualifier "label:", hark knows repo, org, reason and is`,
+		"label:bug":      `unknown qualifier "label:", hark knows repo, org, reason, is and author`,
 		"is:discussion":  `is: takes issue, pr or ci, not "discussion"`,
 		"reason:mentoin": `unknown reason "mentoin", see docs.github.com/rest/activity/notifications#about-notification-reasons`,
 	} {
@@ -111,7 +111,7 @@ func TestFilterExclusions(t *testing.T) {
 		t.Error("repeated exclusions should each drop their matches")
 	}
 	for in, want := range map[string]string{
-		"-label:bug":     `unknown qualifier "label:", hark knows repo, org, reason and is`,
+		"-label:bug":     `unknown qualifier "label:", hark knows repo, org, reason, is and author`,
 		"-is:discussion": `is: takes issue, pr or ci, not "discussion"`,
 		"-":              `"-" is not a qualifier like repo:owner/name`,
 	} {
@@ -182,7 +182,7 @@ func TestFilterOr(t *testing.T) {
 		"(repo:dukex/foo OR org:acme":       `"(" has no closing ")"`,
 		"repo:dukex/foo OR org:acme)":       `")" has no opening "("`,
 		"org:acme ( )":                      `"()" holds no qualifier`,
-		"(org:acme OR repo:dukex/foo) or:x": `unknown qualifier "or:", hark knows repo, org, reason and is`,
+		"(org:acme OR repo:dukex/foo) or:x": `unknown qualifier "or:", hark knows repo, org, reason, is and author`,
 	} {
 		if _, err := ParseFilter(in); err == nil || err.Error() != want {
 			t.Errorf("%s: %v", in, err)
@@ -201,4 +201,67 @@ func TestOrKeepsMyOwnActionsThatMatchAnySide(t *testing.T) {
 	w.Filter, _ = ParseFilter("reason:mention OR is:pr")
 
 	assertLines(t, w.poll(context.Background()), `2026-11-23T10:02:00Z github pr.opened dukex/foo#12 @dukex "feat" p12`)
+}
+
+func TestFilterByAuthor(t *testing.T) {
+	f, err := ParseFilter("org:acme -author:bot -author:Erin")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !f.match("acme/lib", "author", "pr") {
+		t.Error("author: should not decide before hark knows who wrote the event")
+	}
+	for actor, want := range map[string]bool{"rita": true, "": true, "review-bot[bot]": false, "erin": false} {
+		if got := f.matchActor("acme/lib", "author", "pr", actor); got != want {
+			t.Errorf("%q: %v, want %v", actor, got, want)
+		}
+	}
+	only, _ := ParseFilter("author:bot OR reason:mention")
+	for _, c := range []struct {
+		reason, actor string
+		want          bool
+	}{
+		{"author", "dependabot[bot]", true},
+		{"author", "rita", false},
+		{"mention", "rita", true},
+	} {
+		if got := only.matchActor("acme/lib", c.reason, "pr", c.actor); got != c.want {
+			t.Errorf("%+v: %v", c, got)
+		}
+	}
+}
+
+func TestBotOnlyThreadsAreMarkedRead(t *testing.T) {
+	routes := baseRoutes()
+	routes["/notifications"] = `[` +
+		thread("2", "author", "PullRequest", "/repos/acme/app/pulls/8", "", "2026-11-23T10:30:00Z") + `,` +
+		thread("1", "author", "PullRequest", "/repos/acme/app/pulls/7", "", "2026-11-23T10:30:00Z") + `]`
+	routes["/repos/acme/app/pulls/7"] = `{"number":7,"state":"open","user":{"login":"dukex"},"html_url":"p7"}`
+	routes["/repos/acme/app/pulls/7/reviews"] = `[
+		{"id":1,"user":{"login":"review-bot[bot]"},"state":"COMMENTED","body":"found 2 issues","submitted_at":"2026-11-23T10:05:00Z","html_url":"r1"},
+		{"id":2,"user":{"login":"sam"},"state":"APPROVED","body":"","submitted_at":"2026-11-23T10:25:00Z","html_url":"r2"}]`
+	routes["/repos/acme/app/pulls/7/comments"] = `[]`
+	routes["/repos/acme/app/pulls/8"] = `{"number":8,"state":"open","user":{"login":"dukex"},"html_url":"p8"}`
+	routes["/repos/acme/app/pulls/8/reviews"] = `[{"id":3,"user":{"login":"approver[bot]"},"state":"APPROVED","body":"","submitted_at":"2026-11-23T10:20:00Z","html_url":"r3"}]`
+	routes["/repos/acme/app/pulls/8/comments"] = `[]`
+	f := newFake(t, routes)
+	w := f.watcher()
+	w.Filter, _ = ParseFilter("-author:bot")
+
+	assertLines(t, w.poll(context.Background()), `2026-11-23T10:25:00Z github pr.approved acme/app#7 @sam r2`)
+	if strings.Join(f.marked, ",") != "1,2" {
+		t.Errorf("marked %v, want both threads, so bot-only ones don't fill the page of 50", f.marked)
+	}
+}
+
+func TestAuthorAppliesToMyOwnActions(t *testing.T) {
+	routes := baseRoutes()
+	routes["/users/dukex/events"] = `[` + activity("1", "PullRequestEvent", "opened", "2026-11-23T10:02:00Z", `"pull_request":{"url":"{{API}}/repos/dukex/foo/pulls/12"}`) + `]`
+	routes["/repos/dukex/foo/pulls/12"] = `{"number":12,"title":"feat","html_url":"p12"}`
+	f := newFake(t, routes)
+	w := f.watcher()
+	w.Filter, _ = ParseFilter("-author:dukex")
+	if events := w.poll(context.Background()); len(events) != 0 {
+		t.Errorf("got %v, want my own actions dropped", lines(events))
+	}
 }

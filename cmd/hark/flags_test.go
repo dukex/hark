@@ -98,7 +98,7 @@ func TestConstructorsSetFilter(t *testing.T) {
 func TestBadGitHubFilterStopsHark(t *testing.T) {
 	var stderr bytes.Buffer
 	code := run(context.Background(), []string{"github", "--filter", "label:bug"}, env(map[string]string{"GITHUB_TOKEN": "t", "HARK_NO_UPDATE": "1"}), nil, &stderr)
-	if code != 1 || stderr.String() != "hark: --filter: unknown qualifier \"label:\", hark knows repo, org, reason and is\n" {
+	if code != 1 || stderr.String() != "hark: --filter: unknown qualifier \"label:\", hark knows repo, org, reason, is and author\n" {
 		t.Errorf("exit %d, stderr %q", code, stderr.String())
 	}
 }

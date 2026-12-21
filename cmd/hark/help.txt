@@ -251,8 +251,9 @@ OPTIONS
                                    comment, team-mention, state-change,
                                    ci-activity, subscribed, manual,
                                    approval-requested...; - or _ both work)
+                author:<login>    author:bot (any login ending in [bot])
               Put "-" before any of them to exclude: -repo:, -org:,
-              -reason:, -is:.
+              -reason:, -is:, -author:.
               Different qualifiers must all match. A repeated qualifier
               matches any of its values, a repeated exclusion drops all of
               them. Values ignore case. OR matches either side and binds
@@ -265,8 +266,14 @@ OPTIONS
                 --filter 'org:acme -is:ci'
                 --filter 'org:acme -repo:acme/noisy OR reason:author'
                 --filter 'org:acme (is:pr OR reason:mention)'
+                --filter 'org:acme -author:bot'   (no review bots, dependabot...)
               Threads the filter drops stay unread. reason: only matches
-              notifications, never your own actions.
+              notifications, never your own actions. author: is who wrote
+              each event (the @ACTOR field): a thread whose events all come
+              from an author the filter drops is marked as read, because hark
+              had to open it to see who wrote, and unread ones would fill the
+              page of 50 notifications hark reads. Lines without @ACTOR, like
+              ci.*, never match author:<login> or author:bot.
       jira    JQL, added with AND to the issues you are assigned to, reported
               or watch:
                 --filter 'project = PROJ'

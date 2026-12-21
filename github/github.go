@@ -167,7 +167,7 @@ func (w *Watcher) ownEvents(ctx context.Context) []hark.Event {
 		default:
 			continue
 		}
-		if is, _, _ := strings.Cut(kind, "."); !w.Filter.match(o.Repo.Name, "", is) {
+		if is, _, _ := strings.Cut(kind, "."); !w.Filter.matchActor(o.Repo.Name, "", is, w.me) {
 			continue
 		}
 		var s subject
@@ -201,6 +201,9 @@ func (w *Watcher) thread(ctx context.Context, n notification) []hark.Event {
 			return []hark.Event{w.failure(err)}
 		}
 	}
+	events = slices.DeleteFunc(events, func(e hark.Event) bool {
+		return e.Kind != "error" && !w.Filter.matchActor(n.Repository.FullName, n.Reason, kind, e.Actor)
+	})
 	if err := w.do(ctx, http.MethodPatch, w.API+"/notifications/threads/"+n.ID, nil); err != nil {
 		events = append(events, w.failure(err))
 	}

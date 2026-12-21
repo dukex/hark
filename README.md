@@ -10,7 +10,7 @@ Site: [hark.dukex.sh](https://hark.dukex.sh)
 
 ## Why
 
-A good teammate notices when a reviewer asks for changes, a build breaks or someone mentions them, and gets on with it. Your coding agent doesn't. Tools and MCP servers answer when the agent asks, so the agent only learns what you paste into the chat.
+A good teammate notices when someone asks for them in Slack, an issue lands on them in Jira or Linear, a Datadog monitor fires on their service or a reviewer asks for changes, and gets on with it. Your coding agent doesn't. Tools and MCP servers answer when the agent asks, so the agent only learns what you paste into the chat.
 
 You shouldn't need a hosted agent product, a server or a new account to fix that. The Claude Code you already run, on your own machine, with your own tokens, should be able to react to your work as it happens.
 
@@ -25,17 +25,27 @@ Nothing runs outside your machine, and hark only reads. The one change it makes 
 `hark` is a free, open source CLI in Go, MIT licensed, for Linux and macOS.
 
 ```
+$ hark slack
+2026-11-23T10:05:00Z slack slack.mentioned #deploys @ana "<@U012AB> can the refund change wait for the new payments client?" https://example.slack.com/archives/C01/p1732356300000100
+$ hark jira
+2026-11-23T10:12:00Z jira jira.assigned PROJ-7 "Refund fails on partial captures (assigned by Ana)" https://example.atlassian.net/browse/PROJ-7
+$ hark datadog --filter 'service:checkout'
+2026-11-23T10:31:00Z datadog datadog.alert "[Triggered on {service:checkout}] p95 latency above 800ms" https://app.datadoghq.com/monitors/42
 $ hark github
-2026-11-23T10:05:00Z github issue.commented dukex/foo#3 @alice "works here" https://github.com/dukex/foo/issues/3#issuecomment-9
-2026-11-23T10:08:00Z github pr.merged dukex/foo#12 @bob https://github.com/dukex/foo/pull/12
-2026-11-23T10:10:00Z github pr.commented acme/lib#40 @frank watching "rebase?" https://github.com/acme/lib/pull/40#issuecomment-70
+2026-11-23T10:40:00Z github pr.changes_requested acme/checkout#15 @carol "move the migration to its own PR (2 inline comments)" https://github.com/acme/checkout/pull/15#pullrequestreview-7
 ```
+
+Each service runs as its own monitor, and every line has the same fields, so the agent handles a Slack mention, a Jira issue and a Datadog alert the same way it handles a review.
 
 ![hark github printing a requested change, a failed CI run and a new comment, one line each](docs/demo.gif)
 
 - **Works with:** Claude Code (Monitor) and Copilot CLI (`--exit-on-event`). Not Codex yet, see [research/codex.md](research/codex.md).
-- **Watches:** GitHub, Slack, Discord, Jira, Linear, Todoist and Datadog, one monitor per service.
+- **Watches:** Slack, Jira, Linear, Datadog, Todoist, Discord and GitHub, one monitor per service.
 - **Needs:** your own tokens, which `hark login` keeps in your keychain. No server, no webhooks, no account.
+
+## Next to Claude Code's own pull request watch
+
+Claude Code can already follow a pull request you are working on: auto-fix in a cloud session and `/steward` in your terminal pick up the review comments and failing checks of a pull request you choose. hark hears what happens outside that pull request: mentions in Slack and Discord, issues assigned in Jira and Linear, Datadog alerts, Todoist tasks, and on GitHub the issues, review requests, other people's pull requests and deploys waiting for you across every repository. They work together: hark tells your agent that Carol asked for changes on another pull request, and you can start a watch on it.
 
 ## Quick start
 

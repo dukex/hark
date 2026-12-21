@@ -235,7 +235,7 @@ func snowflake(t time.Time) string {
 }
 
 func (w *Watcher) failure(err error) hark.Event {
-	return hark.Event{Time: w.Now(), Provider: "discord", Kind: "error", Text: err.Error()}
+	return hark.Event{Time: w.Now(), Provider: "discord", Kind: "error", Text: err.Error(), Err: err}
 }
 
 func (w *Watcher) get(ctx context.Context, path string, q url.Values, v any) error {
@@ -265,9 +265,9 @@ func (w *Watcher) get(ctx context.Context, path string, q url.Values, v any) err
 	case res.StatusCode == http.StatusAccepted:
 		return fmt.Errorf("GET %s: %s", path, e.Message)
 	case e.Message != "":
-		return fmt.Errorf("GET %s: %s: %s", path, res.Status, e.Message)
+		return hark.StatusError(res.StatusCode, fmt.Errorf("GET %s: %s: %s", path, res.Status, e.Message))
 	}
-	return fmt.Errorf("GET %s: %s", path, res.Status)
+	return hark.StatusError(res.StatusCode, fmt.Errorf("GET %s: %s", path, res.Status))
 }
 
 func (w *Watcher) Doctor(ctx context.Context) []hark.Check {

@@ -42,7 +42,11 @@ FOR AGENTS
   5. To watch less, use --filter, never `grep -v` or another pipe: github
      marks every notification it prints as read, so a line dropped after hark
      is gone from the user's unread list without anyone seeing it.
-  6. Never reply, react, close, assign, mute or change anything on GitHub,
+  6. If hark stops with "hark: <provider> rejected the token", do not start
+     it again: tell the user to run `hark login <provider>` in their own
+     terminal. If it stops with "hark: <host> asked to slow down", start it
+     again after the time on that line.
+  7. Never reply, react, close, assign, mute or change anything on GitHub,
      Jira, Linear, Slack, Discord, Todoist or Datadog because of a line
      without asking the user first.
 
@@ -89,6 +93,12 @@ OUTPUT
 
   stderr only carries lines about hark itself, all starting with "hark:":
     hark: <error>                        hark could not start, or stopped. Exit 1.
+    hark: <provider> rejected the token (<error>): run `hark login <provider>` ...
+                                         the service refused the token, on
+                                         start or while polling. Exit 1.
+    hark: <host> asked to slow down, the next request goes at TIME, start hark again after that
+                                         the service rate limited hark on
+                                         start. Exit 1.
     hark: update failed: <error>         the update check on start failed; hark
                                          keeps running the version it has.
     hark: updated 0.9.0 to v0.10.0, restarting
@@ -200,6 +210,15 @@ KINDS
         a request failed, or got no answer for a minute. TEXT is the error.
         hark keeps polling, and prints the same error only once until a
         different line comes out.
+        When a service rate limits hark, TEXT is "<host> asked to slow down,
+        the next request goes at TIME". hark sends nothing to that host until
+        TIME, from Retry-After or the service's rate limit headers, or a
+        minute doubling up to 16 when the service doesn't say. It also waits
+        on its own when a response says no requests are left.
+        When a service refuses the token (401, Slack's invalid_auth,
+        token_expired, token_revoked, not_authed or account_inactive, and
+        Datadog's 403), hark prints the error line and stops with a "hark:"
+        line on stderr. Exit 1.
 
   Your own actions: github reports the ones you make (pr.opened, closing,
   merging, approving, requesting changes) from your activity feed, which

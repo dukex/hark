@@ -227,6 +227,24 @@ On GitHub, notifications the filter drops stay unread, and `reason:` only matche
 
 hark exits only once the poll is done: GitHub has marked its notifications as read and the other providers have saved their cursor, so the next start picks up right after. `error` lines don't make it exit. On GitHub, pass `--since` with the time of the last event line when starting again, or your own actions made in between are skipped.
 
+## Rate limits and refused tokens
+
+Every service limits how often hark can call it. When a service answers with a rate limit (a 429, a 403 or 503 with `Retry-After`, or a 403 with no requests left), hark sends nothing more to that host until the time the service gives, in `Retry-After` or in its rate limit headers (`X-RateLimit-Remaining` and `X-RateLimit-Reset` on GitHub and Datadog, `X-RateLimit-Requests-Remaining` and `X-RateLimit-Requests-Reset` on Linear). When the service doesn't say, hark waits a minute, then 2, 4, 8 and 16 minutes while the limit lasts. It prints one `error` line for the whole wait:
+
+```
+2026-11-23T10:30:00Z github error "api.github.com asked to slow down, the next request goes at 2026-11-23T10:42:00Z"
+```
+
+A response that says no requests are left also makes hark wait for the reset before the next one, so it doesn't spend the limit on a request that would fail.
+
+When a service refuses the token (a 401, Slack's `invalid_auth`, `token_expired`, `token_revoked`, `not_authed` or `account_inactive`, or Datadog's 403), polling again won't help, so hark prints the `error` line and stops, exit 1:
+
+```
+hark: slack rejected the token (search.messages: token_revoked): run `hark login slack` in your own terminal, then start hark again
+```
+
+The setup prompt tells the agent to show you any `hark:` line. Starting that monitor again without a new token stops the same way.
+
 ## GitHub
 
 `hark github` uses `GITHUB_TOKEN`, or the token from `gh auth token`. Set `HARK_GITHUB_API` for GitHub Enterprise.
@@ -367,6 +385,8 @@ type Provider interface {
 	Doctor(ctx context.Context) []Check
 }
 ```
+
+Send requests through `http.DefaultClient`, which follows rate limits for you. Pass an unexpected status through `hark.StatusError`, or `hark.Rejected` for a service that refuses a token in another way, and put the error in the `Err` of the `error` event, so hark stops when the token is refused.
 
 ## License
 

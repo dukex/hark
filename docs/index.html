@@ -1312,7 +1312,7 @@ todoist
             </div>
           </article>
         </div>
-        <p class="providers-note">Every service also prints an <code>error</code> line when a request fails or gets no answer for a minute, once, and keeps checking.</p>
+        <p class="providers-note">Every service also prints an <code>error</code> line when a request fails or gets no answer for a minute, once, and keeps checking. When a service rate limits hark, it waits as long as the service asks before the next request. When a service refuses the token, hark stops and says which <code>hark login</code> to run.</p>
       </div>
     </div>
   </section>
@@ -1347,6 +1347,10 @@ todoist
         <details>
           <summary>What happens if a monitor stops?</summary>
           <p>Your agent starts it again. Every service except GitHub continues from where it stopped, and for GitHub the agent passes the time of the last line to <code>--since</code>, so nothing in between is lost.</p>
+        </details>
+        <details>
+          <summary>What if a token expires or a service rate limits me?</summary>
+          <p>When a service answers with a rate limit, hark sends nothing more to it until the time the service gives, and prints one <code>error</code> line saying when it will try again. When a service refuses the token, hark stops with a line that names the <code>hark login</code> to run, so the agent tells you instead of polling a dead token every minute.</p>
         </details>
         <details>
           <summary>Does it work with GitHub Enterprise and Jira Server?</summary>

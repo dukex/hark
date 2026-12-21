@@ -163,7 +163,7 @@ func (w *Watcher) query() string {
 }
 
 func (w *Watcher) failure(err error) hark.Event {
-	return hark.Event{Time: w.Now(), Provider: "datadog", Kind: "error", Text: err.Error()}
+	return hark.Event{Time: w.Now(), Provider: "datadog", Kind: "error", Text: err.Error(), Err: err}
 }
 
 func (w *Watcher) get(ctx context.Context, path string, v any) error {
@@ -179,7 +179,11 @@ func (w *Watcher) get(ctx context.Context, path string, v any) error {
 		return err
 	}
 	defer func() { _ = res.Body.Close() }()
-	if res.StatusCode != http.StatusOK {
+	switch res.StatusCode {
+	case http.StatusOK:
+	case http.StatusUnauthorized, http.StatusForbidden:
+		return hark.Rejected(fmt.Errorf("GET %s: %s", req.URL.Path, res.Status))
+	default:
 		return fmt.Errorf("GET %s: %s", req.URL.Path, res.Status)
 	}
 	return json.NewDecoder(res.Body).Decode(v)

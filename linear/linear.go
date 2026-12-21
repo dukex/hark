@@ -223,7 +223,7 @@ func snake(s string) string {
 }
 
 func (w *Watcher) failure(err error) hark.Event {
-	return hark.Event{Time: w.Now(), Provider: "linear", Kind: "error", Text: err.Error()}
+	return hark.Event{Time: w.Now(), Provider: "linear", Kind: "error", Text: err.Error(), Err: err}
 }
 
 func (w *Watcher) call(ctx context.Context, query string, vars map[string]any, v any) error {
@@ -250,10 +250,10 @@ func (w *Watcher) call(ctx context.Context, query string, vars map[string]any, v
 		} `json:"errors"`
 	}
 	if json.Unmarshal(data, &out) == nil && len(out.Errors) > 0 {
-		return errors.New(out.Errors[0].Message)
+		return hark.StatusError(res.StatusCode, errors.New(out.Errors[0].Message))
 	}
 	if res.StatusCode != http.StatusOK {
-		return fmt.Errorf("POST %s: %s", w.API, res.Status)
+		return hark.StatusError(res.StatusCode, fmt.Errorf("POST %s: %s", w.API, res.Status))
 	}
 	if err := json.Unmarshal(data, &out); err != nil {
 		return err

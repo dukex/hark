@@ -320,7 +320,7 @@ func (w *Watcher) since(backlog time.Duration) time.Time {
 }
 
 func (w *Watcher) failure(err error) hark.Event {
-	return hark.Event{Time: w.Now(), Provider: "github", Kind: "error", Text: err.Error()}
+	return hark.Event{Time: w.Now(), Provider: "github", Kind: "error", Text: err.Error(), Err: err}
 }
 
 func (w *Watcher) do(ctx context.Context, method, url string, v any) error {
@@ -337,7 +337,7 @@ func (w *Watcher) do(ctx context.Context, method, url string, v any) error {
 	}
 	defer func() { _ = res.Body.Close() }()
 	if res.StatusCode/100 != 2 {
-		return fmt.Errorf("%s %s: %s", method, req.URL.Path, res.Status)
+		return hark.StatusError(res.StatusCode, fmt.Errorf("%s %s: %s", method, req.URL.Path, res.Status))
 	}
 	if v == nil {
 		return nil

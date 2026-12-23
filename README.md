@@ -10,7 +10,7 @@ Site: [hark.dukex.sh](https://hark.dukex.sh)
 
 ## Why
 
-A good teammate notices when someone asks for them in Slack, an issue lands on them in Jira or Linear, a Datadog monitor fires on their service or a reviewer asks for changes, and gets on with it. Your coding agent doesn't. Tools and MCP servers answer when the agent asks, so the agent only learns what you paste into the chat.
+A good teammate notices when a deploy waits for their approval, someone asks for their review in another repository, a colleague pings them in Slack or a task comes due, and gets on with it. Your coding agent doesn't. Tools and MCP servers answer when the agent asks, so the agent only learns what you paste into the chat.
 
 You shouldn't need a hosted agent product, a server or a new account to fix that. The Claude Code you already run, on your own machine, with your own tokens, should be able to react to your work as it happens.
 
@@ -25,27 +25,27 @@ Nothing runs outside your machine, and hark only reads. The one change it makes 
 `hark` is a free, open source CLI in Go, MIT licensed, for Linux and macOS.
 
 ```
-$ hark slack
-2026-11-23T10:05:00Z slack slack.mentioned #deploys @ana "<@U012AB> can the refund change wait for the new payments client?" https://example.slack.com/archives/C01/p1732356300000100
-$ hark jira
-2026-11-23T10:12:00Z jira jira.assigned PROJ-7 "Refund fails on partial captures (assigned by Ana)" https://example.atlassian.net/browse/PROJ-7
-$ hark datadog --filter 'service:checkout'
-2026-11-23T10:31:00Z datadog datadog.alert "[Triggered on {service:checkout}] p95 latency above 800ms" https://app.datadoghq.com/monitors/42
 $ hark github
+2026-11-23T10:04:00Z github ci.approval_requested acme/api "erin requested your review to deploy to an environment"
+2026-11-23T10:05:00Z github pr.updated acme/lib#126 watching "review_requested" https://github.com/acme/lib/pull/126
 2026-11-23T10:40:00Z github pr.changes_requested acme/checkout#15 @carol "move the migration to its own PR (2 inline comments)" https://github.com/acme/checkout/pull/15#pullrequestreview-7
+$ hark slack
+2026-11-23T10:12:00Z slack slack.mentioned #deploys @ana "<@U012AB> can the refund change wait for the new payments client?" https://example.slack.com/archives/C01/p1732356300000100
+$ hark todoist
+2026-11-23T11:00:00Z todoist task.due "Send the payments migration plan" https://app.todoist.com/app/task/6X7rM8
 ```
 
-Each service runs as its own monitor, and every line has the same fields, so the agent handles a Slack mention, a Jira issue and a Datadog alert the same way it handles a review.
+`hark github` covers every repository you work in, not one pull request: a deploy waiting for you in `acme/api`, a review asked of you in `acme/lib`, changes requested on your own pull request in `acme/checkout`. Each service runs as its own monitor with the same fields, so the agent handles a Slack mention or a task due today the same way.
 
 ![hark github printing a requested change, a failed CI run and a new comment, one line each](docs/demo.gif)
 
 - **Works with:** Claude Code (Monitor) and Copilot CLI (`--exit-on-event`). Not Codex yet, see [research/codex.md](research/codex.md).
-- **Watches:** Slack, Jira, Linear, Datadog, Todoist, Discord and GitHub, one monitor per service.
+- **Watches:** GitHub, Slack, Todoist, Jira, Linear, Datadog and Discord, one monitor per service.
 - **Needs:** your own tokens, which `hark login` keeps in your keychain. No server, no webhooks, no account.
 
 ## Next to Claude Code's own pull request watch
 
-Claude Code can already follow a pull request you are working on: auto-fix in a cloud session and `/steward` in your terminal pick up the review comments and failing checks of a pull request you choose. hark hears what happens outside that pull request: mentions in Slack and Discord, issues assigned in Jira and Linear, Datadog alerts, Todoist tasks, and on GitHub the issues, review requests, other people's pull requests and deploys waiting for you across every repository. They work together: hark tells your agent that Carol asked for changes on another pull request, and you can start a watch on it.
+Claude Code can already follow a pull request you are working on: auto-fix in a cloud session and `/steward` in your terminal pick up the review comments and failing checks of a pull request you choose. hark hears what happens outside that pull request: on GitHub the deploys waiting for your approval, review requests, issues and other people's pull requests across every repository, and beyond GitHub your Slack mentions and DMs, Todoist tasks, Jira and Linear issues, Datadog alerts and Discord mentions. They work together: hark tells your agent that Carol asked for changes on another pull request, and you can start a watch on it.
 
 ## Quick start
 

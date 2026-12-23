@@ -24,7 +24,8 @@ var reasons = []string{
 var errOr = errors.New("OR needs a qualifier on both sides")
 
 // ParseFilter reads qualifiers from github.com notifications search: repo:, org:, reason: and is:issue|pr|ci,
-// each of them negated with a leading "-", joined by OR and grouped with parentheses.
+// plus author:<login> or author:bot for who wrote each event, each of them negated with a leading "-",
+// joined by OR and grouped with parentheses.
 func ParseFilter(s string) (Filter, error) {
 	tokens := strings.Fields(strings.NewReplacer("(", " ( ", ")", " ) ").Replace(s))
 	f, rest, err := parseOr(tokens)
@@ -89,8 +90,8 @@ func parseTerm(term string) (string, string, error) {
 	switch {
 	case !ok || value == "":
 		return "", "", fmt.Errorf("%q is not a qualifier like repo:owner/name", term)
-	case !slices.Contains([]string{"repo", "org", "reason", "is"}, key):
-		return "", "", fmt.Errorf("unknown qualifier %q, hark knows repo, org, reason and is", key+":")
+	case !slices.Contains([]string{"repo", "org", "reason", "is", "author"}, key):
+		return "", "", fmt.Errorf("unknown qualifier %q, hark knows repo, org, reason, is and author", key+":")
 	case key == "is" && !slices.Contains([]string{"issue", "pr", "ci"}, value):
 		return "", "", fmt.Errorf("is: takes issue, pr or ci, not %q", value)
 	case key == "reason":
@@ -105,17 +106,42 @@ func parseTerm(term string) (string, string, error) {
 	return key, value, nil
 }
 
+type target struct {
+	repo, reason, is, actor string
+	actorKnown              bool
+}
+
+// match checks a notification before hark opens it, when who wrote it is not known yet,
+// so author: qualifiers are left for matchActor.
 func (f Filter) match(repo, reason, is string) bool {
+	return f.matches(target{repo: repo, reason: reason, is: is})
+}
+
+// matchActor checks one event, once hark knows who wrote it.
+func (f Filter) matchActor(repo, reason, is, actor string) bool {
+	return f.matches(target{repo: repo, reason: reason, is: is, actor: actor, actorKnown: true})
+}
+
+func (f Filter) matches(t target) bool {
 	if f.or != nil {
-		return slices.ContainsFunc(f.or, func(side Filter) bool { return side.match(repo, reason, is) })
+		return slices.ContainsFunc(f.or, func(side Filter) bool { return side.matches(t) })
 	}
-	org, _, _ := strings.Cut(repo, "/")
-	got := map[string]string{"repo": repo, "org": org, "reason": reason, "is": is}
+	org, _, _ := strings.Cut(t.repo, "/")
+	got := map[string]string{"repo": t.repo, "org": org, "reason": t.reason, "is": t.is}
 	for key, values := range f.terms {
 		name, exclude := strings.CutPrefix(key, "-")
-		if slices.ContainsFunc(values, func(v string) bool { return strings.EqualFold(v, got[name]) }) == exclude {
+		if name == "author" && !t.actorKnown {
+			continue
+		}
+		hit := func(v string) bool { return strings.EqualFold(v, got[name]) }
+		if name == "author" {
+			hit = func(v string) bool {
+				return strings.EqualFold(v, t.actor) || v == "bot" && strings.HasSuffix(t.actor, "[bot]")
+			}
+		}
+		if slices.ContainsFunc(values, hit) == exclude {
 			return false
 		}
 	}
-	return !slices.ContainsFunc(f.and, func(group Filter) bool { return !group.match(repo, reason, is) })
+	return !slices.ContainsFunc(f.and, func(group Filter) bool { return !group.matches(t) })
 }

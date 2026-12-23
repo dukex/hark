@@ -219,7 +219,7 @@ Watch my Datadog, Discord, GitHub, Jira, Linear, Slack and Todoist activity with
 
 | Provider | RULES | Example |
 |----------|-------|---------|
-| `github` | qualifiers from the github.com notifications search: `repo:owner/name`, `org:owner`, `reason:` (`mention`, `review-requested`, `author`..., with `-` or `_`), `is:issue`, `is:pr`, `is:ci`, each negated with `-` (`-repo:acme/legacy`). Different qualifiers must all match, a repeated one matches any of its values. `OR` matches either side and binds looser than a space, and parentheses group. | `--filter 'org:acme -is:ci'`, `--filter 'org:acme -repo:acme/noisy OR reason:author'` |
+| `github` | qualifiers from the github.com notifications search: `repo:owner/name`, `org:owner`, `reason:` (`mention`, `review-requested`, `author`..., with `-` or `_`), `is:issue`, `is:pr`, `is:ci`, `author:<login>` or `author:bot` (any login ending in `[bot]`), each negated with `-` (`-repo:acme/legacy`). Different qualifiers must all match, a repeated one matches any of its values. `OR` matches either side and binds looser than a space, and parentheses group. | `--filter 'org:acme -is:ci'`, `--filter 'org:acme -author:bot'`, `--filter 'org:acme -repo:acme/noisy OR reason:author'` |
 | `jira` | JQL, added with AND to the issues you follow | `--filter 'project = PROJ AND priority = High'`, `--filter 'project != OPS'` |
 | `linear` | a Linear API `NotificationFilter` as JSON, where `type` is the notification type | `--filter '{"type":{"in":["issueMention","issueCommentMention"]}}'`, `--filter '{"type":{"nin":["issueNewComment"]}}'` |
 | `discord` | parameters of Discord's Search Guild Messages, as a query string, added to both searches in every server | `--filter 'author_type=-bot'`, `--filter 'channel_id=41771983423143938'` |
@@ -229,7 +229,7 @@ Watch my Datadog, Discord, GitHub, Jira, Linear, Slack and Todoist activity with
 
 Exclude with `--filter`, not with `grep -v` after hark: GitHub notifications hark prints are marked as read, so a line dropped by a pipe disappears from your unread list unseen.
 
-On GitHub, notifications the filter drops stay unread, and `reason:` only matches notifications, never your own actions. On Todoist, each minute with activity costs two extra requests to find the tasks that match, and `task.due` lists only tasks due today that match.
+On GitHub, notifications the filter drops stay unread, and `reason:` only matches notifications, never your own actions. `author:` is who wrote each event, so hark has to open the thread to check it: a thread whose events all come from an author the filter drops, like a review bot's comment, is marked as read, since unread ones would fill the page of 50 notifications hark reads. On Todoist, each minute with activity costs two extra requests to find the tasks that match, and `task.due` lists only tasks due today that match.
 
 ### `--exit-on-event`
 

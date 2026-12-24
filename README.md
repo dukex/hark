@@ -49,9 +49,23 @@ Claude Code can already follow a pull request you are working on: auto-fix in a 
 
 ## Quick start
 
-1. Install: `curl -fsSL https://hark.dukex.sh/install | sh`
-2. Connect a service with `hark login <provider>` (GitHub needs nothing if `gh` is logged in), then run `hark doctor`.
-3. Paste [the setup prompt](#use-it-from-claude-code-or-another-agent) into Claude Code.
+Paste this into Claude Code. It starts with GitHub, which needs no setup if you use `gh`:
+
+```text
+Listen to my GitHub with hark while we work.
+
+If `hark` is missing, install it with
+`curl -fsSL https://hark.dukex.sh/install | sh`. Run `hark help` and follow it.
+Start the GitHub monitor with `--since <yesterday's date>` and tell me what
+still needs me from then. After that, tell me when something needs me: a review,
+a question on my pull requests, a failed build, a deploy waiting for my
+approval. Keep the rest to yourself. Ask me before you reply, close or change
+anything.
+```
+
+Your agent installs hark, tells you what still needs you since yesterday, and speaks up when something new does. hark marks the GitHub notifications it prints as read, including the ones the agent decides not to mention.
+
+If `gh` isn't logged in, your agent asks you to run `hark login github` in your own terminal. When you want Slack, Todoist, Jira, Linear, Datadog or Discord too, [add the other services](#use-it-from-claude-code-or-another-agent).
 
 ## Install
 
@@ -118,7 +132,9 @@ On every start, a released hark checks the latest GitHub release. When it is new
 
 ## Use it from Claude Code or another agent
 
-Paste this prompt into the session. It also works in Copilot CLI, which has no monitor but wakes the agent when a background command exits: there the agent runs hark with `--exit-on-event` and starts it again after each batch of events.
+The [quick start](#quick-start) prompt covers GitHub. For the other services, run `hark login <provider>` for each one you use, then paste this prompt into a new session instead. It says what to do with each kind of event, so it is also the one to edit when you want the agent to treat an event differently.
+
+Both prompts also work in Copilot CLI, which has no monitor but wakes the agent when a background command exits: there the agent runs hark with `--exit-on-event` and starts it again after each batch of events.
 
 ```text
 Watch my Datadog, Discord, GitHub, Jira, Linear, Slack and Todoist activity with hark while we work.

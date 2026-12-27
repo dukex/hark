@@ -802,7 +802,7 @@ p code, dd code, li code, summary code {
           <a class="btn btn-primary nojs-only" href="#start">Get started</a>
           <a class="btn btn-secondary" href="https://github.com/dukex/hark">View on GitHub</a>
         </div>
-        <p class="cta-note">Paste it into Claude Code. Your agent installs hark, checks your accounts and starts listening. Free and open source under the MIT License, for Linux and macOS.</p>
+        <p class="cta-note">Paste it into Claude Code. Your agent installs hark, starts with your GitHub and tells you what still needs you since yesterday. Free and open source under the MIT License, for Linux and macOS.</p>
       </div>
 
       <figure class="session" aria-label="Example of an agent session with hark running">
@@ -876,7 +876,7 @@ p code, dd code, li code, summary code {
     <div class="container">
       <div class="section-head">
         <h2 id="cases-title">What your agent does with each event</h2>
-        <p>One prompt tells the agent what each kind of event means for you. These are its defaults, and editing the prompt changes them.</p>
+        <p>The prompt tells the agent what each kind of event means for you. These are its defaults, and editing the prompt changes them.</p>
       </div>
       <ul class="section-body cases">
         <li class="case">
@@ -923,20 +923,55 @@ p code, dd code, li code, summary code {
     <div class="container">
       <div class="section-head">
         <h2 id="start-title">Set up with one prompt</h2>
-        <p>Claude Code does the installing. You give it access to your accounts and paste the prompt, which works in Copilot CLI too.</p>
+        <p>Start with GitHub and add the other services when you want them. Claude Code does the installing, and the prompt works in Copilot CLI too.</p>
       </div>
 
       <div class="section-body">
         <div class="stepper" role="tablist" aria-label="Setup steps">
-          <button class="step" type="button" role="tab" id="tab-1" aria-controls="step-1" aria-selected="true"><span class="dot" aria-hidden="true"><span class="num">1</span><svg class="check" viewBox="0 0 14 14"><path d="M2 7.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Connect accounts</button>
-          <button class="step" type="button" role="tab" id="tab-2" aria-controls="step-2" aria-selected="false" tabindex="-1"><span class="dot" aria-hidden="true"><span class="num">2</span><svg class="check" viewBox="0 0 14 14"><path d="M2 7.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Paste the prompt</button>
-          <button class="step" type="button" role="tab" id="tab-3" aria-controls="step-3" aria-selected="false" tabindex="-1"><span class="dot" aria-hidden="true"><span class="num">3</span><svg class="check" viewBox="0 0 14 14"><path d="M2 7.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Start listening</button>
+          <button class="step" type="button" role="tab" id="tab-1" aria-controls="step-1" aria-selected="true"><span class="dot" aria-hidden="true"><span class="num">1</span><svg class="check" viewBox="0 0 14 14"><path d="M2 7.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Paste the prompt</button>
+          <button class="step" type="button" role="tab" id="tab-2" aria-controls="step-2" aria-selected="false" tabindex="-1"><span class="dot" aria-hidden="true"><span class="num">2</span><svg class="check" viewBox="0 0 14 14"><path d="M2 7.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Start listening</button>
+          <button class="step" type="button" role="tab" id="tab-3" aria-controls="step-3" aria-selected="false" tabindex="-1"><span class="dot" aria-hidden="true"><span class="num">3</span><svg class="check" viewBox="0 0 14 14"><path d="M2 7.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Add services</button>
         </div>
 
         <div class="panels">
           <section class="panel" role="tabpanel" id="step-1" aria-labelledby="tab-1">
-            <h3>Connect your accounts</h3>
-            <p>Run <code>hark login &lt;service&gt;</code> in your terminal for each service you use. It asks for what the service needs, without echoing tokens, and keeps them in your system keychain, never in your shell profile. GitHub needs nothing more if you are logged in with <code>gh</code>.</p>
+            <h3>Paste the prompt into Claude Code</h3>
+            <p>It starts with GitHub, which needs nothing more if you are logged in with <code>gh</code>. Otherwise your agent asks you to run <code>hark login github</code> in your own terminal.</p>
+            <pre class="code prompt" id="prompt" tabindex="0" role="region" aria-label="Setup prompt for Claude Code">Listen to my GitHub with hark while we work.
+
+If `hark` is missing, install it with
+`curl -fsSL https://hark.dukex.sh/install | sh`. Run `hark help` and follow it.
+Start the GitHub monitor with `--since &lt;yesterday's date&gt;` and tell me what
+still needs me from then. After that, tell me when something needs me: a review,
+a question on my pull requests, a failed build, a deploy waiting for my
+approval. Keep the rest to yourself. Ask me before you reply, close or change
+anything.</pre>
+            <div class="panel-actions">
+              <button class="btn btn-primary" type="button" data-copy="prompt">Copy prompt</button>
+              <button class="btn btn-secondary next" type="button" data-goto="1">Next: start listening</button>
+            </div>
+          </section>
+
+          <section class="panel" role="tabpanel" id="step-2" aria-labelledby="tab-2">
+            <h3>Your agent starts listening</h3>
+            <p>It installs hark if it is missing, tells you what still needs you since yesterday and speaks up when something new does. hark marks the GitHub notifications it prints as read, including the ones your agent decides not to mention.</p>
+            <pre class="code" tabindex="0" role="region" aria-label="Example output of hark github"><span class="muted">$</span> hark github --since 2026-11-22
+2026-11-23T10:04:00Z github <span class="warn">ci.approval_requested</span> acme/api "erin requested your review to deploy to an environment"
+2026-11-23T10:05:00Z github <span class="warn">pr.updated</span> acme/lib#126 watching "review_requested" https://github.com/acme/lib/pull/126</pre>
+            <div>
+              <span class="sub-label">Prefer to install hark yourself?</span>
+              <div class="field-row">
+                <code class="cmd" id="install-cmd" tabindex="0">curl -fsSL https://hark.dukex.sh/install | sh</code>
+                <button class="btn btn-secondary" type="button" data-copy="install-cmd">Copy</button>
+              </div>
+            </div>
+            <p class="alt">Or with Go: <code>go install github.com/dukex/hark/cmd/hark@latest</code></p>
+            <div class="panel-actions"><button class="btn btn-secondary next" type="button" data-goto="2">Next: add the other services</button></div>
+          </section>
+
+          <section class="panel" role="tabpanel" id="step-3" aria-labelledby="tab-3">
+            <h3>Add the other services</h3>
+            <p>Run <code>hark login &lt;service&gt;</code> in your terminal for each service you use. It asks for what the service needs, without echoing tokens, and keeps them in your system keychain, never in your shell profile.</p>
             <dl class="env">
               <dt>GitHub</dt>
               <dd><code>GITHUB_TOKEN</code>, or the token from <code>gh auth token</code></dd>
@@ -953,13 +988,30 @@ p code, dd code, li code, summary code {
               <dt>Todoist</dt>
               <dd><code>TODOIST_API_TOKEN</code></dd>
             </dl>
-            <div class="panel-actions"><button class="btn btn-secondary next" type="button" data-goto="1">Next: paste the prompt</button></div>
-          </section>
-
-          <section class="panel" role="tabpanel" id="step-2" aria-labelledby="tab-2">
-            <h3>Paste the prompt into Claude Code</h3>
-            <p>It tells the agent how to install and run hark, what to do with each kind of event, and to ask you before it replies, reacts, closes, mutes or changes anything.</p>
-            <pre class="code prompt" id="prompt" tabindex="0" role="region" aria-label="Setup prompt for Claude Code">Watch my Datadog, Discord, GitHub, Jira, Linear, Slack and Todoist activity with hark while we work.
+            <p><code>hark doctor</code> shows which accounts work.</p>
+            <pre class="code" tabindex="0" role="region" aria-label="Example output of hark doctor"><span class="muted">$</span> hark doctor
+hark 0.8.0
+datadog
+  <span class="muted">- not configured: run `hark login datadog`, or set DD_API_KEY, DD_APP_KEY</span>
+discord
+  <span class="muted">- not configured: run `hark login discord`, or set DISCORD_TOKEN and DISCORD_USER_ID</span>
+github
+  <span class="ok">✓</span> token: logged in as you
+  <span class="ok">✓</span> notifications: readable
+jira
+  <span class="muted">- not configured: run `hark login jira`, or set JIRA_URL, JIRA_EMAIL, JIRA_API_TOKEN</span>
+linear
+  <span class="muted">- not configured: run `hark login linear`, or set LINEAR_API_KEY</span>
+slack
+  <span class="ok">✓</span> token: logged in as you on acme
+  <span class="ok">✓</span> search: 4 mentions and 12 DMs in the last 7 days
+  <span class="ok">✓</span> state: /home/you/.local/state/hark/slack.json
+todoist
+  <span class="ok">✓</span> token: valid
+  <span class="bad">✗</span> activity log: GET /api/v1/activities: 403 Forbidden
+  <span class="ok">✓</span> state: /home/you/.local/state/hark/todoist.json</pre>
+            <p>Then paste this prompt into a new session instead of the first one. It starts one monitor per working service and says what to do with each kind of event. Edit it to change that.</p>
+            <pre class="code prompt" id="prompt-all" tabindex="0" role="region" aria-label="Setup prompt for every service">Watch my Datadog, Discord, GitHub, Jira, Linear, Slack and Todoist activity with hark while we work.
 
 1. If `hark` is not on PATH, install it with
    `curl -fsSL https://hark.dukex.sh/install | sh`.
@@ -1039,44 +1091,7 @@ p code, dd code, li code, summary code {
    pass `--filter` with the provider's own syntax (see the hark README).
 5. Never reply, react, close, mute or change anything on GitHub, Jira, Linear,
    Slack, Discord, Todoist or Datadog without asking me first.</pre>
-            <div class="panel-actions">
-              <button class="btn btn-primary" type="button" data-copy="prompt">Copy prompt</button>
-              <button class="btn btn-secondary next" type="button" data-goto="2">Next: start listening</button>
-            </div>
-          </section>
-
-          <section class="panel" role="tabpanel" id="step-3" aria-labelledby="tab-3">
-            <h3>Your agent starts listening</h3>
-            <p>It installs hark if it is missing and runs <code>hark doctor</code> to see which accounts work. Then it starts one monitor per working service and restarts them without losing events.</p>
-            <pre class="code" tabindex="0" role="region" aria-label="Example output of hark doctor"><span class="muted">$</span> hark doctor
-hark 0.8.0
-datadog
-  <span class="muted">- not configured: run `hark login datadog`, or set DD_API_KEY, DD_APP_KEY</span>
-discord
-  <span class="muted">- not configured: run `hark login discord`, or set DISCORD_TOKEN and DISCORD_USER_ID</span>
-github
-  <span class="ok">✓</span> token: logged in as you
-  <span class="ok">✓</span> notifications: readable
-jira
-  <span class="muted">- not configured: run `hark login jira`, or set JIRA_URL, JIRA_EMAIL, JIRA_API_TOKEN</span>
-linear
-  <span class="muted">- not configured: run `hark login linear`, or set LINEAR_API_KEY</span>
-slack
-  <span class="ok">✓</span> token: logged in as you on acme
-  <span class="ok">✓</span> search: 4 mentions and 12 DMs in the last 7 days
-  <span class="ok">✓</span> state: /home/you/.local/state/hark/slack.json
-todoist
-  <span class="ok">✓</span> token: valid
-  <span class="bad">✗</span> activity log: GET /api/v1/activities: 403 Forbidden
-  <span class="ok">✓</span> state: /home/you/.local/state/hark/todoist.json</pre>
-            <div>
-              <span class="sub-label">Prefer to install hark yourself?</span>
-              <div class="field-row">
-                <code class="cmd" id="install-cmd" tabindex="0">curl -fsSL https://hark.dukex.sh/install | sh</code>
-                <button class="btn btn-secondary" type="button" data-copy="install-cmd">Copy</button>
-              </div>
-            </div>
-            <p class="alt">Or with Go: <code>go install github.com/dukex/hark/cmd/hark@latest</code></p>
+            <div class="panel-actions"><button class="btn btn-primary" type="button" data-copy="prompt-all">Copy prompt</button></div>
           </section>
         </div>
       </div>
@@ -1346,7 +1361,7 @@ todoist
         </details>
         <details>
           <summary>Can hark change things in my accounts?</summary>
-          <p>hark only reads, except that it marks the GitHub notifications it reports as read. What the agent does is up to the prompt, and the one on this page tells it to ask you before it replies, closes or changes anything.</p>
+          <p>hark only reads, except that it marks the GitHub notifications it reports as read. What the agent does is up to the prompt, and the ones on this page tell it to ask you before it replies, closes or changes anything.</p>
         </details>
         <details>
           <summary>What happens if a monitor stops?</summary>
